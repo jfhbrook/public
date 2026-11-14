@@ -31,6 +31,7 @@ HELP_MAIN='coprctl uses copr-cli and yq to manage COPR resources using yaml, lik
  Find more information at: https://github.com/jfhbrook/public/tree/main/coprctl
 
 Commands:
+  init            Initialize coprctl.
   get             Display a resource
   apply           Apply a configuration to a resource by file name or stdin
 
@@ -46,6 +47,7 @@ function main {
   NAME=""
 
   DRY_RUN="none"
+  FORCE=''
   FILENAME=""
 
   local apiVersion
@@ -89,6 +91,10 @@ function main {
         shift
         shift
         ;;
+      --force)
+        FORCE='1'
+        shift
+        ;;
       --dry-run)
         if [[ "${2}" =~ ^(none|server|client)$ ]]; then
           DRY_RUN="${2}"
@@ -130,6 +136,13 @@ function main {
   log-debug "Type: ${TYPE:-NULL}"
 
   case "${COMMAND}" in
+    init)
+      if [ -n "${show_help}" ]; then
+        echo "${HELP_INIT}"
+        exit
+      fi
+      init
+      ;;
     get)
       if [ -n "${show_help}" ]; then
         echo "${HELP_GET}"
@@ -174,6 +187,33 @@ function main {
       ;;
   esac
 }
+
+# Init command
+HELP_INIT='Initialize coprctl.
+
+Creates a config file. Use the --force flag to overwrite the config file.
+'
+
+function init {
+  local namespace
+  local project
+  mkdir -p ~/.config/coprctl
+  if [ -f ~/.config/coprctl/config.yml ] && [ -z "${FORCE:-}" ]; then
+    echo 'Cowardly refusing to overwrite config file. To do so, pass the --force flag.'
+    exit 1
+  fi
+
+  read -p 'namespace: ' namespace
+  read -p 'project: ' project
+
+  echo "apiVersion: coprctl/v1alpha1
+kind: config
+spec:
+  namespace: ${namespace}
+  project: ${project}" > ~/.config/coprctl/config.yml
+}
+
+
 
 # Get command
 

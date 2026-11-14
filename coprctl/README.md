@@ -25,9 +25,13 @@ Many dependencies for Fedora development, including `coprctl` dependencies, are 
 
 ## Config
 
-You'll need to create a config file at `~/.config/coprctl/config.yml`. Someday
-I'll add commands to `coprctl` to initialize and manage the config - but for
-today, my config is in [./example/config.yml](./example/config.yml).
+You'll need to create a config file at `~/.config/coprctl/config.yml`. You can do this by running `coprctl init`. Alternately, my config is in [./example/config.yml](./example/config.yml).
+
+## Authentication
+
+This tool uses [copr-cli](https://developer.fedoraproject.org/deployment/copr/copr-cli.html) under the hood, and you'll have to authenticate with it. To authenticate, visit this page and follow the directions:
+
+<https://copr.fedorainfracloud.org/api/>
 
 ## Usage
 
